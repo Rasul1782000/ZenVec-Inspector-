@@ -1,0 +1,6 @@
+{
+  "name": "ZenVec Inspector",
+  "description": "End-to-end compiler auto-vectorization diagnostics, x86-64 SIMD disassembly diff, and AMD Ryzen hardware benchmark workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
