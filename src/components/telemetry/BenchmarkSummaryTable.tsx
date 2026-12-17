@@ -6,7 +6,7 @@ interface BenchmarkSummaryTableProps {
   baselineSummary: BenchmarkSummary | null;
   tunedSummary: BenchmarkSummary | null;
   searchQuery: string;
-  onInspectAsm: () => void;
+  onOpenTelemetry: () => void;
 }
 
 export function BenchmarkSummaryTable({
@@ -14,7 +14,7 @@ export function BenchmarkSummaryTable({
   baselineSummary,
   tunedSummary,
   searchQuery,
-  onInspectAsm,
+  onOpenTelemetry,
 }: BenchmarkSummaryTableProps) {
   const rows = [
     {
@@ -77,10 +77,10 @@ export function BenchmarkSummaryTable({
         </div>
         <button
           type="button"
-          onClick={onInspectAsm}
+          onClick={onOpenTelemetry}
           className="px-4 py-2 rounded-[12px] bg-[#f8f9fc] dark:bg-[#151B26] hover:bg-[#0d6efd] hover:text-white text-xs font-bold text-[#0d6efd] border border-[#f3f4f6] dark:border-slate-700 transition-all duration-300 cursor-pointer"
         >
-          Open x86-64 Diff
+          Open Live Telemetry
         </button>
       </div>
 

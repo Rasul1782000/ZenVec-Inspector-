@@ -1,5 +1,6 @@
 #include "harness.hpp"
 #include "../kernels/kernels.hpp"
+#include "../amd_zen/zen_cpuid.hpp"
 #include "../amd_zen/zen_pmu.hpp"
 #include "../amd_zen/zen_vector_dispatch.hpp"
 
@@ -98,6 +99,16 @@ void print_summary(const char* variant, const zenvec::BenchStats& s) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  const auto zen = zenvec::amd_zen::probe_zen_cpuid();
+  if (!zen.is_amd_zen) {
+    std::fprintf(
+        stderr,
+        "Hardware lock: ZenVec Inspector requires an AuthenticAMD Ryzen/Zen processor "
+        "(detected vendor='%s', family=0x%X).\n",
+        zen.vendor.c_str(), zen.family);
+    return 1;
+  }
+
   std::string kernel = "pointer_aliasing";
   std::string mode = "both";
   int warmup = 30;

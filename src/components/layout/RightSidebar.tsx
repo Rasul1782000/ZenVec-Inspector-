@@ -84,10 +84,16 @@ export function RightSidebar({
         </div>
 
         <h2 className="mt-3 text-base font-extrabold text-[#1e293b] dark:text-slate-100">
-          {host?.cpuVendor ?? 'AuthenticAMD'} Silicon
+          {host?.amdRyzenVerified === false
+            ? 'Unsupported Non-AMD CPU'
+            : `${host?.cpuVendor ?? 'AuthenticAMD'} Ryzen`}
         </h2>
         <p className="text-xs font-medium text-[#64748b] dark:text-slate-400 mt-0.5">
-          {host ? `${host.cores} vCPU · ${(host.cpuMhz / 1000).toFixed(2)} GHz` : 'Probing CPUID…'}
+          {host
+            ? `${host.cores} vCPU · ${(host.cpuMhz / 1000).toFixed(2)} GHz · ${
+                host.amdRyzenVerified === false ? 'Hardware Locked' : 'AMD Zen Verified'
+              }`
+            : 'Probing CPUID…'}
         </p>
 
         <div className="mt-4 w-full grid grid-cols-3 divide-x divide-[#f3f4f6] dark:divide-slate-800 rounded-[16px] bg-[#f8f9fc] dark:bg-[#151B26] py-2.5 border border-[#f3f4f6] dark:border-slate-800">

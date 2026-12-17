@@ -8,10 +8,6 @@ import { QuickKernelLaunchCard } from './components/telemetry/QuickKernelLaunchC
 import { KernelCardsGrid } from './components/telemetry/KernelCardsGrid';
 import { BenchmarkSummaryTable } from './components/telemetry/BenchmarkSummaryTable';
 import { TelemetryCockpit } from './components/telemetry/TelemetryCockpit';
-import { ZenSiliconPanel } from './components/telemetry/ZenSiliconPanel';
-import { SourceRemarkEditor } from './components/inspector/SourceRemarkEditor';
-import { AssemblyDiffPane } from './components/inspector/AssemblyDiffPane';
-import { ProjectGuideView } from './components/diagnostics/ProjectGuideView';
 import { useTheme } from './hooks/useTheme';
 import { useWorkbench } from './hooks/useWorkbench';
 import type { KernelId, WorkspaceTab } from './types/telemetry';
@@ -33,11 +29,11 @@ export default function App() {
     wb.updateConfig({ ...wb.config, kernelId: id });
   };
 
-  const handleInspectCode = (id: KernelId) => {
+  const handleOpenTelemetry = (id: KernelId) => {
     if (id !== wb.config.kernelId) {
       wb.updateConfig({ ...wb.config, kernelId: id });
     }
-    setActiveTab('code');
+    setActiveTab('telemetry');
   };
 
   const z = wb.host?.zenSilicon;
@@ -64,8 +60,6 @@ export default function App() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e293b] dark:text-slate-100 truncate">
                 {activeTab === 'dashboard' && 'ZenVec Overview'}
                 {activeTab === 'telemetry' && 'Live Silicon Telemetry'}
-                {activeTab === 'code' && 'C++20 Source & Assembly'}
-                {activeTab === 'guide' && 'Architecture Guide'}
               </h1>
               <p className="mt-1 text-xs sm:text-sm font-medium text-[#64748b] dark:text-slate-400">
                 {wb.analysis?.kernel.name ?? 'Auto-Vectorization Workbench'} ·{' '}
@@ -92,8 +86,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={wb.compileCurrentSource}
-                disabled={wb.isBusy}
-                className="inline-flex items-center gap-2 h-11 px-5 rounded-[12px] bg-[#0d6efd] hover:bg-blue-600 disabled:opacity-60 text-white text-xs font-bold shadow-lg shadow-[#0d6efd]/20 transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-wait"
+                disabled={wb.isBusy || wb.host?.amdRyzenVerified === false}
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-[12px] bg-[#0d6efd] hover:bg-blue-600 disabled:opacity-60 text-white text-xs font-bold shadow-lg shadow-[#0d6efd]/20 transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
               >
                 {wb.isBusy ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -152,7 +146,7 @@ export default function App() {
                 activeMaxBits={wb.analysis?.tuned.summary.maxVectorBits ?? null}
                 searchQuery={searchQuery}
                 onSelectKernel={handleSelectKernel}
-                onInspectCode={handleInspectCode}
+                onOpenTelemetry={handleOpenTelemetry}
               />
 
               {/* 4. Full-Width Summary & Verification Table */}
@@ -161,7 +155,7 @@ export default function App() {
                 baselineSummary={wb.stream.baselineSummary}
                 tunedSummary={wb.stream.tunedSummary}
                 searchQuery={searchQuery}
-                onInspectAsm={() => setActiveTab('code')}
+                onOpenTelemetry={() => setActiveTab('telemetry')}
               />
             </>
           )}
@@ -189,36 +183,6 @@ export default function App() {
               canRun={Boolean(wb.analysis?.buildId)}
               showSiliconPanel
             />
-          )}
-
-          {activeTab === 'code' && (
-            <div className="flex flex-col gap-5">
-              <SourceRemarkEditor
-                kernel={wb.analysis?.kernel ?? null}
-                sourceCode={wb.sourceDraft}
-                defaultSourceCode={wb.analysis?.defaultSourceCode ?? ''}
-                remarks={wb.analysis?.remarks ?? []}
-                selectedLine={wb.selectedLine}
-                onSelectLine={wb.setSelectedLine}
-                onChangeSource={wb.setSourceDraft}
-                onCompileCustom={wb.compileCurrentSource}
-                isBusy={wb.isBusy}
-              />
-
-              <AssemblyDiffPane
-                baseline={wb.analysis?.baseline ?? null}
-                tuned={wb.analysis?.tuned ?? null}
-                selectedLine={wb.selectedLine}
-                onSelectLine={wb.setSelectedLine}
-              />
-            </div>
-          )}
-
-          {activeTab === 'guide' && (
-            <div className="flex flex-col gap-5">
-              <ProjectGuideView />
-              <ZenSiliconPanel host={wb.host} />
-            </div>
           )}
         </main>
 

@@ -4,7 +4,7 @@ export type KernelId =
   | 'loop_dependency'
   | 'fp_reduction';
 
-export type WorkspaceTab = 'dashboard' | 'code' | 'telemetry' | 'guide';
+export type WorkspaceTab = 'dashboard' | 'telemetry';
 
 export interface BenchmarkRunRecord {
   id: string;
@@ -27,6 +27,7 @@ export interface ZenSiliconInfo {
   family: number;
   model: number;
   stepping: number;
+  is_amd_zen: boolean;
   zen_generation: string;
   l1d_kb: number;
   l1i_kb: number;
@@ -69,6 +70,8 @@ export interface HostInfo {
   compilerVersion: string;
   objdumpVersion: string;
   zenSilicon?: ZenSiliconInfo | null;
+  amdRyzenVerified?: boolean;
+  unsupportedReason?: string;
   amdModules?: AmdModulesStatus;
   supportedMarch: MarchOption[];
 }

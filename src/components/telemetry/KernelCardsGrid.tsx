@@ -8,7 +8,7 @@ interface KernelCardsGridProps {
   activeMaxBits: number | null;
   searchQuery: string;
   onSelectKernel: (id: KernelId) => void;
-  onInspectCode: (id: KernelId) => void;
+  onOpenTelemetry: (id: KernelId) => void;
 }
 
 const CARD_META: Record<
@@ -58,7 +58,7 @@ export function KernelCardsGrid({
   activeMaxBits,
   searchQuery,
   onSelectKernel,
-  onInspectCode,
+  onOpenTelemetry,
 }: KernelCardsGridProps) {
   const q = searchQuery.trim().toLowerCase();
   const visible = kernels.filter(
@@ -109,8 +109,8 @@ export function KernelCardsGrid({
                   </div>
                   <button
                     type="button"
-                    onClick={() => onInspectCode(k.id)}
-                    aria-label={`Inspect ${k.name} source and assembly`}
+                    onClick={() => onOpenTelemetry(k.id)}
+                    aria-label={`Open ${k.name} live telemetry`}
                     className="w-8 h-8 rounded-[10px] border border-[#f3f4f6] dark:border-slate-800 bg-[#f8f9fc] dark:bg-[#151B26] text-[#64748b] hover:text-[#0d6efd] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ArrowUpRight className="w-4 h-4" />

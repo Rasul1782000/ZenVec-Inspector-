@@ -71,16 +71,31 @@ export function useWorkbench() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      let initialConfig = config;
       try {
         const data = await fetchHostInfo();
         if (cancelled) return;
         setHost(data.host);
         setKernels(data.kernels);
+        if (data.host.amdRyzenVerified === false) {
+          setCompileError(
+            data.host.unsupportedReason ||
+              'ZenVec Inspector is restricted to AuthenticAMD Ryzen/Zen processors.'
+          );
+          return;
+        }
+        if (
+          data.host.supportedMarch.length > 0 &&
+          !data.host.supportedMarch.some((m) => m.value === config.march)
+        ) {
+          initialConfig = { ...config, march: data.host.supportedMarch[0].value };
+          setConfig(initialConfig);
+        }
       } catch {
         // Fallback metadata handled in UI
       }
       if (!cancelled) {
-        await compileAndRun(config, undefined, true);
+        await compileAndRun(initialConfig, undefined, true);
       }
     })();
     return () => {

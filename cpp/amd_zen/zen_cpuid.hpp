@@ -12,6 +12,7 @@ struct ZenSiliconInfo {
   uint32_t family = 0;
   uint32_t model = 0;
   uint32_t stepping = 0;
+  bool is_amd_zen = false;
   std::string zen_generation;
 
   // AMD Leaf 0x80000005 / 0x80000006 Cache Topology
@@ -96,14 +97,28 @@ inline ZenSiliconInfo probe_zen_cpuid() {
   info.virt_addr_bits = (eax >> 8) & 0xFFU;
 
   if (info.vendor == "AuthenticAMD") {
-    if (info.family == 0x1A) info.zen_generation = "Zen 5";
-    else if (info.family == 0x19 && info.avx512f) info.zen_generation = "Zen 4";
-    else if (info.family == 0x19) info.zen_generation = "Zen 3";
-    else if (info.family == 0x17 && info.model >= 0x30) info.zen_generation = "Zen 2";
-    else if (info.family == 0x17) info.zen_generation = "Zen 1";
-    else info.zen_generation = "AMD x86-64";
+    if (info.family == 0x1A) {
+      info.zen_generation = "Zen 5";
+      info.is_amd_zen = true;
+    } else if (info.family == 0x19 && info.avx512f) {
+      info.zen_generation = "Zen 4";
+      info.is_amd_zen = true;
+    } else if (info.family == 0x19) {
+      info.zen_generation = "Zen 3";
+      info.is_amd_zen = true;
+    } else if (info.family == 0x17 && info.model >= 0x30) {
+      info.zen_generation = "Zen 2";
+      info.is_amd_zen = true;
+    } else if (info.family == 0x17) {
+      info.zen_generation = "Zen 1";
+      info.is_amd_zen = true;
+    } else {
+      info.zen_generation = "Unsupported AMD Family";
+      info.is_amd_zen = false;
+    }
   } else {
-    info.zen_generation = "Generic x86-64";
+    info.zen_generation = "Unsupported Non-AMD CPU";
+    info.is_amd_zen = false;
   }
 
   return info;

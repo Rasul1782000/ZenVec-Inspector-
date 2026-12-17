@@ -13,6 +13,9 @@ enum class ZenSimdMode {
 
 inline ZenSimdMode select_zen_simd_mode() {
   const auto info = probe_zen_cpuid();
+  if (!info.is_amd_zen) {
+    return ZenSimdMode::Scalar32;
+  }
   if (info.avx512f && info.avx512vl) {
     return ZenSimdMode::Avx512_512;
   }

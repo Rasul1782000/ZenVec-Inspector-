@@ -59,21 +59,20 @@ The native execution layer is built directly on four dedicated AMD Zen C++20 mod
 React 19 Three-Column UI (Vite / Tailwind CSS v4 / ECharts)
    │  REST (JSON) + Server-Sent Events (SSE)
    ▼
-Express Server (server.ts)
-   ├── GET  /api/host              → Host CPUID telemetry, Zen modules & kernel catalog
-   ├── POST /api/analyze           → Compiles C++20 kernel (-fopt-info-vec-all), runs objdump -d -S
-   └── GET  /api/benchmark/stream  → Spawns native zenvec_runner and streams live SSE samples
+Express Server (server.ts — AuthenticAMD Ryzen/Zen Hardware Gate)
+   ├── GET  /api/host              → Host CPUID telemetry, Zen verification & kernel catalog
+   ├── POST /api/analyze           → Verifies AuthenticAMD Zen CPU, compiles C++20 kernel, runs objdump
+   └── GET  /api/benchmark/stream  → Verifies AuthenticAMD Zen CPU, spawns zenvec_runner & streams SSE
    │
    ▼
 Native C++20 Runner (cpp/harness/main.cpp + cpp/amd_zen/* + cpp/kernels/*)
 ```
 
-### Supported AMD Target Flags
-- `native` — Zen 4 AVX-512 (`-march=native`)
-- `x86-64-v4` — AVX-512 (`-march=x86-64-v4`)
-- `znver3` — Zen 3 AVX2 (`-march=znver3`)
-- `znver2` — Zen 2 AVX2 (`-march=znver2`)
-- `znver1` — Zen 1 AVX2 (`-march=znver1`)
+### Supported AMD Ryzen / Zen Target Flags (AMD-Only)
+- `native` — AMD Zen 4 AVX-512 (`-march=native`, enabled on AVX-512 Zen silicon)
+- `znver3` — AMD Zen 3 AVX2 (`-march=znver3`)
+- `znver2` — AMD Zen 2 AVX2 (`-march=znver2`)
+- `znver1` — AMD Zen 1 AVX2 (`-march=znver1`)
 
 ---
 
@@ -81,12 +80,10 @@ Native C++20 Runner (cpp/harness/main.cpp + cpp/amd_zen/* + cpp/kernels/*)
 
 The application uses a 1440px three-column workbench layout with `#f8f9fc` canvas background, `24px`-rounded `#ffffff` cards, and `#0d6efd` / `#f97316` / `#10b981` / `#ec4899` / `#a855f7` accents:
 
-- **Left Navigation Sidebar (`256px`)**: Dual-circle ZenVec brand mark, orange AMD Zen target selector (`-march`), vertical navigation with blue active indicator pill (`Overview`, `Live Telemetry`, `Code & Assembly`, `Project Guide`), and host silicon summary card.
+- **Left Navigation Sidebar (`256px`)**: Dual-circle ZenVec brand mark, orange AMD Zen target selector (`-march`), vertical navigation with blue active indicator pill (`Overview`, `Live Telemetry`), and host silicon summary card.
 - **Main Content Area**:
   - **Overview**: 4 icon-left KPI stat cards, interactive 12px-rounded CSS SIMD bar chart with hover duration tooltips, quick buffer-size sweep card (`4,096` to `524,288` floats), 3-column optimization kernel cards, and full-width codegen & execution summary table with live search filtering.
   - **Live Telemetry**: Apache ECharts Ryzen Execution Trace (`ns`, `Cycles`, `GFLOP/s`), SIMD Register Mix bar chart, Latency Distribution histogram, Zen 4 Roofline Model, 5-axis Silicon Efficiency Radar, and CPUID Cache Hierarchy diagram.
-  - **Code & Assembly**: Editable C++20 kernel viewer with green `Vectorized` / amber `Missed` gutter markers and synchronized side-by-side x86-64 disassembly diff.
-  - **Project Guide**: Practical reference guide explaining usage, architecture, and real-world domains.
 - **Right Silicon Sidebar (`320px`)**: Host CPU profile and active SIMD summary, pink-highlighted session calendar widget, kernel suite quick-run list, and interactive vectorization audit checklist.
 
 ---
@@ -131,12 +128,10 @@ The application uses a 1440px three-column workbench layout with `#f8f9fc` canva
     ├── utils/formatters.ts
     └── components/
         ├── layout/ (LeftSidebar.tsx, RightSidebar.tsx)
-        ├── telemetry/ (KpiStrip.tsx, CustomSimdBarChart.tsx, QuickKernelLaunchCard.tsx,
-        │               KernelCardsGrid.tsx, BenchmarkSummaryTable.tsx, ExecutionTraceChart.tsx,
-        │               CodegenPmuTable.tsx, LatencyDistributionChart.tsx, RooflineChart.tsx,
-        │               SiliconRadarChart.tsx, ZenSiliconPanel.tsx, TelemetryCockpit.tsx, EChartBox.tsx)
-        ├── inspector/ (SourceRemarkEditor.tsx, AssemblyDiffPane.tsx, AsmColumn.tsx, CppSyntaxLine.tsx)
-        └── diagnostics/ (ProjectGuideView.tsx)
+        └── telemetry/ (KpiStrip.tsx, CustomSimdBarChart.tsx, QuickKernelLaunchCard.tsx,
+                        KernelCardsGrid.tsx, BenchmarkSummaryTable.tsx, ExecutionTraceChart.tsx,
+                        CodegenPmuTable.tsx, LatencyDistributionChart.tsx, RooflineChart.tsx,
+                        SiliconRadarChart.tsx, ZenSiliconPanel.tsx, TelemetryCockpit.tsx, EChartBox.tsx)
 ```
 
 ---

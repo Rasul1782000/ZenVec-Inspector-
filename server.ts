@@ -85,7 +85,7 @@ const KERNELS: KernelMeta[] = [
 ];
 
 const ALLOWED_OPT = new Set(['-O2', '-O3', '-Ofast']);
-const ALLOWED_MARCH = new Set(['znver1', 'znver2', 'znver3', 'x86-64-v4', 'native']);
+const ALLOWED_MARCH = new Set(['znver1', 'znver2', 'znver3', 'native']);
 
 interface CompilerRemark {
   line: number;
@@ -157,6 +157,7 @@ interface ZenSiliconInfo {
   family: number;
   model: number;
   stepping: number;
+  is_amd_zen: boolean;
   zen_generation: string;
   l1d_kb: number;
   l1i_kb: number;
@@ -191,6 +192,16 @@ async function probeZenSilicon(): Promise<ZenSiliconInfo | null> {
   } catch {
     return null;
   }
+}
+
+async function assertAmdRyzenHost(): Promise<ZenSiliconInfo> {
+  const zen = await probeZenSilicon();
+  if (!zen || !zen.is_amd_zen || zen.vendor !== 'AuthenticAMD') {
+    throw new Error(
+      `AMD Ryzen/Zen hardware required: detected vendor="${zen?.vendor ?? 'Unknown'}" (${zen?.zen_generation ?? 'Non-AMD CPU'}). Compilation and benchmarking are locked to AuthenticAMD Zen processors.`
+    );
+  }
+  return zen;
 }
 
 async function detectBinary(name: string): Promise<string | null> {
@@ -264,6 +275,24 @@ async function getHostInfo() {
     (f) => flags.includes(f)
   );
 
+  const amdRyzenVerified = Boolean(zenSilicon?.is_amd_zen && zenSilicon?.vendor === 'AuthenticAMD');
+  const unsupportedReason = amdRyzenVerified
+    ? undefined
+    : `ZenVec Inspector is locked to AMD Ryzen/Zen processors (detected ${zenSilicon?.vendor ?? cpuVendor} · ${zenSilicon?.zen_generation ?? 'Unsupported CPU'}).`;
+
+  const supportedMarch = zenSilicon?.avx512f
+    ? [
+        { value: 'native', label: 'Zen 4 AVX-512 (-march=native)' },
+        { value: 'znver3', label: 'Zen 3 AVX2 (-march=znver3)' },
+        { value: 'znver2', label: 'Zen 2 AVX2 (-march=znver2)' },
+        { value: 'znver1', label: 'Zen 1 AVX2 (-march=znver1)' },
+      ]
+    : [
+        { value: 'znver3', label: 'Zen 3 AVX2 (-march=znver3)' },
+        { value: 'znver2', label: 'Zen 2 AVX2 (-march=znver2)' },
+        { value: 'znver1', label: 'Zen 1 AVX2 (-march=znver1)' },
+      ];
+
   return {
     cpuVendor,
     cpuModelName,
@@ -277,6 +306,8 @@ async function getHostInfo() {
     compilerVersion,
     objdumpVersion,
     zenSilicon,
+    amdRyzenVerified,
+    unsupportedReason,
     amdModules: {
       zenCpuidModule: true,
       zenPmuModule: true,
@@ -285,13 +316,7 @@ async function getHostInfo() {
       amdUprofInstalled: Boolean(uprofPath),
       linuxPerfInstalled: Boolean(perfPath),
     },
-    supportedMarch: [
-      { value: 'native', label: 'Zen 4 AVX-512 (-march=native)' },
-      { value: 'x86-64-v4', label: 'AVX-512 (-march=x86-64-v4)' },
-      { value: 'znver3', label: 'Zen 3 AVX2 (-march=znver3)' },
-      { value: 'znver2', label: 'Zen 2 AVX2 (-march=znver2)' },
-      { value: 'znver1', label: 'Zen 1 AVX2 (-march=znver1)' },
-    ],
+    supportedMarch,
   };
 }
 
@@ -533,6 +558,8 @@ async function compileAndInspect(params: {
   openmpSimd: boolean;
   customSource?: string;
 }) {
+  await assertAmdRyzenHost();
+
   const kernelMeta = KERNELS.find((k) => k.id === params.kernelId);
   if (!kernelMeta) {
     throw new Error(`Unknown kernelId: ${params.kernelId}`);
@@ -541,7 +568,7 @@ async function compileAndInspect(params: {
     throw new Error(`Unsupported optimization flag: ${params.optLevel}`);
   }
   if (!ALLOWED_MARCH.has(params.march)) {
-    throw new Error(`Unsupported -march flag: ${params.march}`);
+    throw new Error(`Unsupported AMD Zen -march flag: ${params.march}`);
   }
 
   const originalKernelPath = path.join(__dirname, 'cpp', 'kernels', kernelMeta.file);
@@ -756,7 +783,14 @@ async function startServer() {
     }
   });
 
-  app.get('/api/benchmark/stream', (req, res) => {
+  app.get('/api/benchmark/stream', async (req, res) => {
+    try {
+      await assertAmdRyzenHost();
+    } catch (err: unknown) {
+      res.status(403).json({ error: (err as Error).message });
+      return;
+    }
+
     const buildId = String(req.query.buildId || '');
     const kernelId = String(req.query.kernelId || 'non_unit_stride');
     const iters = Math.min(500, Math.max(20, Number(req.query.iters) || 140));

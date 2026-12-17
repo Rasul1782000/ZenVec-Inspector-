@@ -1,8 +1,6 @@
 import {
   Activity,
-  BookOpen,
   ChevronDown,
-  Code2,
   Cpu,
   LayoutDashboard,
   Moon,
@@ -23,8 +21,6 @@ interface LeftSidebarProps {
 const NAV_ITEMS: { id: WorkspaceTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { id: 'telemetry', label: 'Live Telemetry', icon: Activity },
-  { id: 'code', label: 'Code & Assembly', icon: Code2 },
-  { id: 'guide', label: 'Project Guide', icon: BookOpen },
 ];
 
 export function LeftSidebar({
@@ -38,7 +34,6 @@ export function LeftSidebar({
 }: LeftSidebarProps) {
   const marchOptions = host?.supportedMarch ?? [
     { value: 'native', label: 'Zen 4 AVX-512 (-march=native)' },
-    { value: 'x86-64-v4', label: 'AVX-512 (-march=x86-64-v4)' },
     { value: 'znver3', label: 'Zen 3 AVX2 (-march=znver3)' },
     { value: 'znver2', label: 'Zen 2 AVX2 (-march=znver2)' },
     { value: 'znver1', label: 'Zen 1 AVX2 (-march=znver1)' },
@@ -156,10 +151,10 @@ export function LeftSidebar({
           </p>
           <button
             type="button"
-            onClick={() => onSelectTab('code')}
+            onClick={() => onSelectTab('telemetry')}
             className="mt-3.5 w-full py-2 px-3 rounded-[12px] bg-[#0d6efd] hover:bg-blue-600 text-white text-xs font-bold shadow-lg shadow-[#0d6efd]/20 transition-all duration-300 cursor-pointer"
           >
-            Inspect C++ &amp; ASM
+            Open Live Telemetry
           </button>
         </div>
       </div>
